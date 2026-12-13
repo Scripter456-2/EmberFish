@@ -1,0 +1,49 @@
+[package]
+name = "emberfish"
+version = "0.5.3"
+edition = "2021"
+authors = ["EmberFish contributors"]
+license = "MIT"
+description = "A lightweight Rust chess engine with selectable legacy, model-based, and desktop builds"
+
+[workspace]
+resolver = "2"
+
+[lib]
+name = "emberfish"
+path = "src/lib.rs"
+
+[features]
+default = []
+gui = ["dep:eframe", "dep:image"]
+modern = []
+
+[[bin]]
+name = "emberfish"
+path = "src/main.rs"
+required-features = ["gui"]
+
+[[bin]]
+name = "emberfish-uci"
+path = "src/uci_main.rs"
+
+[[bin]]
+name = "emberfish-learn"
+path = "src/learning_main.rs"
+
+[[bin]]
+name = "emberfish-modern"
+path = "src/modern_main.rs"
+required-features = ["modern"]
+
+[dependencies]
+cozy-chess = "0.3.4"
+eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "glow", "x11", "wayland", "clipboard"], optional = true }
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
