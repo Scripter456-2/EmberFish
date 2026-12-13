@@ -1,23 +1,23 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
-title EmberFish 0.5.3 Builder
+title EmberFish 0.5.4 Builder
 
 :menu
 cls
 echo.
 echo  ====================================================
-echo                 EMBERFISH 0.5.3 BUILD MENU
+echo                 EMBERFISH 0.5.4 BUILD MENU
 echo  ====================================================
 echo.
 echo  [1] Legacy engine only  - UCI, no GUI, classical eval
 echo  [2] Modern engine only  - UCI + model.bin evaluation
 echo  [3] Desktop GUI         - Chessboard + move review
-echo  [4] PGN learning tool   - Import games into training data
+echo  [4] Modern + PGN learn  - Modern engine and the PGN importer
 echo.
 echo  Choose a build target:
 choice /c 1234 /n
-if errorlevel 4 goto build_learn
+if errorlevel 4 goto build_modern_learn
 if errorlevel 3 goto build_gui
 if errorlevel 2 goto build_modern
 if errorlevel 1 goto build_legacy
@@ -66,17 +66,22 @@ echo Description: UCI engine using EmberFish's EFNNUE01 model format.
 set "BUILD_EXIT=0"
 goto finish
 
-:build_learn
+:build_modern_learn
 call :check_cargo
 if errorlevel 1 goto finish
 echo.
-echo Building PGN learning-data importer...
-cargo build --release --no-default-features --bin emberfish-learn
+echo [1/2] Building MODERN UCI engine and PGN learning importer...
+cargo build --release --no-default-features --features modern --bin emberfish-modern --bin emberfish-learn
 if errorlevel 1 goto build_failed
+echo [2/2] Copying model.bin beside the executables...
+copy /Y "model.bin" "target\release\model.bin" >nul
+if errorlevel 1 goto model_copy_failed
 echo.
 echo BUILD SUCCESSFUL
-echo Executable: %CD%\target\release\emberfish-learn.exe
-echo Run it from the project folder to import games from pgns\.
+echo Engine:   %CD%\target\release\emberfish-modern.exe
+echo Model:    %CD%\target\release\model.bin
+echo Importer: %CD%\target\release\emberfish-learn.exe
+echo Description: Modern UCI engine plus the PGN importer. Run the importer from the project folder to turn games in pgns\ into training data.
 set "BUILD_EXIT=0"
 goto finish
 

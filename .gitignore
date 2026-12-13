@@ -1,0 +1,6 @@
+/target
+*.log
+assets/pieces/*.png
+
+# Generated PGN training data
+training/positions.tsv
